@@ -1,19 +1,16 @@
 package main
 
 import (
-	"context"
 	"fmt"
 	"hermes/internal/config"
 	"hermes/internal/routes"
 	"log"
 	"net/http"
-
-	"github.com/jackc/pgx/v5/pgxpool"
 )
 
 func main() {
 
-	ctx := context.Background()
+	// ctx := context.Background()
 
 	cfg, err := config.LoadConfig()
 	if err != nil {
@@ -23,23 +20,28 @@ func main() {
 
 	// postgres conn
 
-	pgx, err := pgxpool.New(ctx, cfg.POSTGRES_CONN)
-	if err != nil {
-		log.Fatal("not able to connect postgres:%v\n", err)
-		return
-	}
+	// pgx, err := pgxpool.New(ctx, cfg.POSTGRES_CONN)
+	// if err != nil {
+	// 	log.Fatal("not able to connect postgres:%v\n", err)
+	// 	return
+	// }
 
-	err = pgx.Ping(ctx)
-	if err != nil {
-		log.Fatal("not able to connect postgres:%v\n", err)
-		return
-	}
+	// err = pgx.Ping(ctx)
+	// if err != nil {
+	// 	log.Fatal("not able to connect postgres:%v\n", err)
+	// 	return
+	// }
 
 	r := routes.New(cfg)
 
 	r.SetupRoutes()
 
-	addr := fmt.Sprintf(":%d",cfg.PORT)
+	addr := fmt.Sprintf(":%d", 8080)
 
-	http.ListenAndServe(addr, r.Handler())
+	log.Printf("server starting on port :%d", 8080)
+
+	err = http.ListenAndServe(addr, r.Handler())
+	if err != nil {
+		log.Fatalf("Server failed to start: %v", err)
+	}
 }
