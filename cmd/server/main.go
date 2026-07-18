@@ -2,6 +2,7 @@ package main
 
 import (
 	"fmt"
+	"hermes/internal/badger"
 	"hermes/internal/config"
 	"hermes/internal/routes"
 	"log"
@@ -32,7 +33,9 @@ func main() {
 	// 	return
 	// }
 
-	r := routes.New(cfg)
+	badgerDB := badger.BadgerInit()
+
+	r := routes.New(cfg, badgerDB)
 
 	r.SetupRoutes()
 
