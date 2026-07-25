@@ -1,13 +1,13 @@
 package routes
 
 import (
+	"hermes/internal/badger"
 	"hermes/internal/config"
 	"hermes/internal/handler"
 	"hermes/internal/utils"
 	"net/http"
 	"sync"
 
-	"github.com/dgraph-io/badger/v4"
 	"github.com/go-chi/chi"
 )
 
@@ -16,10 +16,10 @@ type Router struct {
 	mux    *chi.Mux
 	idx    utils.Index
 	mu     *sync.RWMutex
-	DB     *badger.DB
+	store     *badger.Store
 }
 
-func New(cfg *config.Config, badgerDB *badger.DB) *Router {
+func New(cfg *config.Config, store *badger.Store) *Router {
 	r := chi.NewRouter()
 
 	// add middlewares
@@ -27,12 +27,12 @@ func New(cfg *config.Config, badgerDB *badger.DB) *Router {
 	return &Router{
 		config: cfg,
 		mux:    r,
-		DB: badgerDB,
+		store: store,
 	}
 }
 
 func (r *Router) SetupRoutes() {
-	handler := handler.NewIndexHandler()
+	handler := handler.NewIndexHandler(r.store)
 	r.mux.Post("/add", handler.AddDocsHandler)
 	r.mux.Get("/search", handler.SearchQuery)
 }

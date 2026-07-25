@@ -3,6 +3,7 @@ package handler
 import (
 	"encoding/json"
 	"fmt"
+	"hermes/internal/badger"
 	"hermes/internal/model"
 	"hermes/internal/utils"
 	"net/http"
@@ -13,11 +14,13 @@ import (
 type DocsHandler struct {
 	idx utils.Index
 	mu  sync.RWMutex
+	db *badger.Store
 }
 
-func NewIndexHandler() *DocsHandler {
+func NewIndexHandler(store *badger.Store) *DocsHandler {
 	return &DocsHandler{
 		idx: make(utils.Index),
+		db: store,
 	}
 }
 
@@ -32,6 +35,8 @@ func (h *DocsHandler) AddDocsHandler(w http.ResponseWriter, r *http.Request) {
 
 	start := time.Now()
 	h.mu.Lock()
+	
+	h.db.Save()
 	h.idx.Add(Request)
 	h.mu.Unlock()
 	fmt.Printf("time taken for adding: %v\n", time.Since(start))

@@ -33,9 +33,13 @@ func main() {
 	// 	return
 	// }
 
-	badgerDB := badger.BadgerInit()
+	store, err := badger.NewStore()
+	if err != nil {
+		log.Fatal("not able to start badgerDB: %v", err)
+		return
+	}
 
-	r := routes.New(cfg, badgerDB)
+	r := routes.New(cfg, store)
 
 	r.SetupRoutes()
 
